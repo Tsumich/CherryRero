@@ -9,7 +9,19 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b02a6eda-bee9-460d-b988-cb9870ebda9d" name="Changes" comment="" />
+    <list default="true" id="b02a6eda-bee9-460d-b988-cb9870ebda9d" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/artifacts/CherryRero_jar.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/artifacts/CherryRero_jar.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_20_11_2026_23_24_[Changes]/shelved.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_20_11_2026_23_24__Changes_.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/player_config.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/resources/player_config.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/player_errors.log" beforeDir="false" afterPath="$PROJECT_DIR$/player_errors.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/resources/com/example/cherryrero/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/resources/com/example/cherryrero/main.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/resources/com/example/cherryrero/main.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/resources/styles/dark.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/resources/styles/dark.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/resources/styles/light.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/resources/styles/light.css" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -62,7 +74,7 @@
     "last_opened_file_path": "E:/java_project2024/CherryRero/player_config.properties",
     "project.structure.last.edited": "Artifacts",
     "project.structure.proportion": "0.15332031",
-    "project.structure.side.proportion": "0.19945848",
+    "project.structure.side.proportion": "0.10469314",
     "run.code.analysis.last.selected.profile": "pProject Default",
     "settings.editor.selected.configurable": "preferences.lookFeel"
   }

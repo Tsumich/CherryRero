@@ -17,7 +17,6 @@ import java.util.Properties;
 import java.util.logging.*;
 
 public class LocalMusicPlayer {
-    private static final String CONFIG_FILE = "player_config.properties";
     private static final String LOG_FILE = "player_errors.log";
     private static final String FOLDER_KEY = "last_music_folder";
 

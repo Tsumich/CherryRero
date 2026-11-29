@@ -9,6 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.PickResult;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -23,7 +24,6 @@ import java.util.List;
 
 public class MainController {
     public Label songTitle;
-    public Button playButton;
 
     private static final String LIGHT_THEME = "/styles/light.css";
     private static final String DARK_THEME  = "/styles/dark.css";
@@ -70,7 +70,7 @@ public class MainController {
     }
 
     @FXML
-    public void initialize() throws IOException {
+    public void initialize() {
 
         currentTheme = PropertiesReader.readFromProperties("theme");
         if (currentTheme == null) currentTheme = "light";
@@ -104,15 +104,6 @@ public class MainController {
                 localPlayer.stop();
             });
         });
-    }
-
-    @FXML
-    public void changeTheme(ActionEvent actionEvent) {
-        boolean dark = !"dark".equalsIgnoreCase(currentTheme);
-        currentTheme = dark ? "dark" : "light";
-        applyTheme(dark);
-        PropertiesReader.writeToProperties("theme", currentTheme);
-        System.out.println("Тема изменена на: " + currentTheme);
     }
 
     private void applyTheme(boolean dark) {
@@ -186,6 +177,8 @@ public class MainController {
 
     @FXML
     protected void onTrackSelected(MouseEvent event) {
+        PickResult res = event.getPickResult();
+        System.out.println(res.toString());
         is_playing = true;
         if (currentState == PlayState.PLAYING_RADIO) {
             radioPlayer.stopPlay();

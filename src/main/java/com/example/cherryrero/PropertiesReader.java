@@ -13,25 +13,21 @@ public class PropertiesReader {
     private static final String CONFIG_FILE_NAME = "player_config.properties";
     private static File configFile;
 
-    // Ленивая инициализация пути (выполнится при первом обращении)
     private static File getConfigFile() {
         if (configFile == null) {
             String appData = System.getenv("APPDATA");
-            if (appData == null) {
-                appData = System.getProperty("user.home"); // Для Mac/Linux
-            }
+
             File configDir = new File(appData, "CherryRero");
             if (!configDir.exists()) {
                 configDir.mkdirs();
             }
             configFile = new File(configDir, CONFIG_FILE_NAME);
 
-            // Если файла нет — копируем шаблон из ресурсов (если он там есть)
             if (!configFile.exists()) {
                 try (InputStream in = PropertiesReader.class.getResourceAsStream("/" + CONFIG_FILE_NAME)) {
                     if (in != null) {
                         Files.copy(in, configFile.toPath());
-                    } else {
+                    } else { // если файла в ресурсах нет
                         configFile.createNewFile();
                     }
                 } catch (IOException e) {
@@ -58,7 +54,6 @@ public class PropertiesReader {
         File file = getConfigFile();
         Properties props = new Properties();
 
-        // Читаем старые настройки, чтобы не затереть другие ключи
         if (file.exists()) {
             try (FileInputStream in = new FileInputStream(file)) {
                 props.load(in);

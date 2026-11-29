@@ -1,10 +1,9 @@
-/* light.css — светло-жёлтая тема */
 .root {
-    -fx-base: #fff8e1;                       /* общий тёплый тон контролов */
-    -fx-background: #fdf6d8;                 /* фон окна */
-    -fx-control-inner-background: #ffffff;   /* фон полей ввода/списков */
-    -fx-text-fill: #3a3320;                  /* основной текст (тёплый тёмно-коричневый) */
-    -fx-accent: #e6b422;                     /* акцент (выделение, фокус) — золотистый */
+    -fx-base: #fff8e1;
+    -fx-background: #fdf6d8;
+    -fx-control-inner-background: #ffffff;
+    -fx-text-fill: #3a3320;
+    -fx-accent: #e6b422;
     -fx-focus-color: #e6b422;
     -fx-faint-focus-color: #e6b42222;
 }
@@ -43,7 +42,6 @@
     -fx-text-fill: #8a7f5c;
 }
 
-/* Мелочи для читаемости стандартных контролов */
 .list-view {
     -fx-background-color: #ffffff;
     -fx-control-inner-background: #ffffff;
