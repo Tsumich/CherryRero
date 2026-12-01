@@ -19,7 +19,6 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.List;
 
 public class MainController {
@@ -29,7 +28,6 @@ public class MainController {
     private static final String DARK_THEME  = "/styles/dark.css";
     private String currentTheme;
     @FXML private BorderPane rootPane;
-
 
     @FXML private ImageView currentProduct;
     @FXML private ComboBox<String> urlLink;
@@ -45,15 +43,14 @@ public class MainController {
         currentTheme = light ? "light" : "dark";
         applyTheme(!light);
         PropertiesReader.writeToProperties("theme", currentTheme);
-        System.out.println("Тема: " + currentTheme);
+        AppLogger.log("Тема: " + currentTheme);
     }
 
     // ---- СОСТОЯНИЕ МУЗЫКИ ------
-    private enum PlayState {PLAYING_RADIO, PLAYING_LOCAL }
+    private enum PlayState { PLAYING_RADIO, PLAYING_LOCAL }
     private boolean is_playing = false;
     private PlayState currentState;
     int last_track_index;
-
 
     @FXML private Label folderPathLabel;
     @FXML private ListView<String> playlistView;
@@ -66,21 +63,19 @@ public class MainController {
 
     public MainController() {
         radioPlayer = new RadioPlayer();
-        LocalMusicPlayer.logAction("Инициализация приложения CherryRero");
+        AppLogger.log("Инициализация приложения CherryRero");
     }
 
     @FXML
     public void initialize() {
-
         currentTheme = PropertiesReader.readFromProperties("theme");
         if (currentTheme == null) currentTheme = "light";
-        System.out.println("theme : " + currentTheme);
         applyTheme("dark".equalsIgnoreCase(currentTheme));
-        LocalMusicPlayer.setLogArea(logArea);
+
+        AppLogger.setUiLogArea(logArea);
         String savedPath = localPlayer.loadSavedFolderPath();
 
         boolean light = "light".equalsIgnoreCase(currentTheme);
-        System.out.println("theme : " + light);
         showCheckLightTheme.setSelected(light);
         if (savedPath != null) {
             File folder = new File(savedPath);
@@ -110,13 +105,11 @@ public class MainController {
         rootPane.getStylesheets().clear();
         var url = getClass().getResource(dark ? DARK_THEME : LIGHT_THEME);
         if (url == null) {
-            System.err.println("CSS не найден: " + (dark ? DARK_THEME : LIGHT_THEME));
+            AppLogger.logError("CSS не найден: " + (dark ? DARK_THEME : LIGHT_THEME), null);
             return;
         }
         rootPane.getStylesheets().add(url.toExternalForm());
     }
-
-
 
     private void updatePlaylist(File folder) {
         folderPathLabel.setText("Папка: " + folder.getName());
@@ -159,13 +152,13 @@ public class MainController {
         Stage logStage = new Stage();
         logStage.setTitle("Журнал логов — CherryRero");
 
-        TextArea fullLogsArea = new TextArea(LocalMusicPlayer.getAllLogsText());
+        TextArea fullLogsArea = new TextArea(AppLogger.getAllLogsText());
         fullLogsArea.setEditable(false);
         fullLogsArea.setWrapText(true);
         fullLogsArea.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;");
 
         Button refreshBtn = new Button("Обновить");
-        refreshBtn.setOnAction(e -> fullLogsArea.setText(LocalMusicPlayer.getAllLogsText()));
+        refreshBtn.setOnAction(e -> fullLogsArea.setText(AppLogger.getAllLogsText()));
 
         VBox root = new VBox(10, fullLogsArea, refreshBtn);
         root.setPadding(new javafx.geometry.Insets(15));
@@ -206,7 +199,7 @@ public class MainController {
         }
 
         if (!url.isEmpty()) {
-            if(currentState == PlayState.PLAYING_RADIO){
+            if (currentState == PlayState.PLAYING_RADIO) {
                 if (!urlLink.getItems().contains(url)) {
                     urlLink.getItems().add(0, url);
                     if (urlLink.getItems().size() > 10) {
@@ -214,14 +207,13 @@ public class MainController {
                     }
                 }
                 songTitle.setText("Играет радио");
-                LocalMusicPlayer.logAction("Запущено радио: " + url);
+                AppLogger.log("Запущено радио: " + url);
                 radioPlayer.setRadioUrl(url);
-                System.out.println(url);
                 radioPlayer.play();
             }
         }
         if (currentState == PlayState.PLAYING_LOCAL) {
-            System.out.println("возобн трек");
+            AppLogger.log("Возобновлен трек");
             localPlayer.playTrackAt(last_track_index);
         }
         spin.play();
@@ -229,17 +221,15 @@ public class MainController {
 
     public void pauseAudio() throws LocalAudioException {
         is_playing = !is_playing;
-        if(!is_playing){
+        if (!is_playing) {
             if (currentState == PlayState.PLAYING_RADIO) {
                 radioPlayer.setOldRadioUrl(null);
                 radioPlayer.stopPlay();
-            }
-            else if (currentState == PlayState.PLAYING_LOCAL) {
+            } else if (currentState == PlayState.PLAYING_LOCAL) {
                 localPlayer.stop();
             }
             spin.pause();
-        }
-        else {
+        } else {
             playAudio();
         }
     }
@@ -263,9 +253,4 @@ public class MainController {
         is_playing = true;
         playAudio();
     }
-}
-
-
-
-
-//http://109.196.197.6:8010/DFM-anapa
+}//http://109.196.197.6:8010/DFM-anapa

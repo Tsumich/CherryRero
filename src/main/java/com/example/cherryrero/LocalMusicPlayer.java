@@ -1,27 +1,16 @@
 package com.example.cherryrero;
 
-import javafx.application.Platform;
-import javafx.event.ActionEvent;
-import javafx.scene.control.TextArea;
 import javazoom.jl.player.Player;
 import lombok.Getter;
 
-import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
-import java.util.logging.*;
 
 public class LocalMusicPlayer {
-    private static final String LOG_FILE = "player_errors.log";
     private static final String FOLDER_KEY = "last_music_folder";
-
-    private static final Logger logger = Logger.getLogger(LocalMusicPlayer.class.getName());
-    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private Player jlayerPlayer;
     private Thread playThread;
@@ -29,61 +18,9 @@ public class LocalMusicPlayer {
     @Getter
     private int currentIndex = -1;
 
-    // ссылка на тесктовое поле логов внизу окна
-    private static TextArea uiLogArea;
-    private static final StringBuilder sessionLogHistory = new StringBuilder();
-
-    static {
-        try {
-            FileHandler fileHandler = new FileHandler(LOG_FILE, true);
-            fileHandler.setFormatter(new SimpleFormatter());
-            fileHandler.setLevel(Level.WARNING);
-            logger.addHandler(fileHandler);
-        } catch (IOException e) {
-            System.err.println("Не удалось создать файл логов: " + e.getMessage());
-        }
-    }
-
-    public static void setLogArea(TextArea area) {
-        uiLogArea = area;
-        if (uiLogArea != null) {
-            uiLogArea.setText(sessionLogHistory.toString());
-        }
-    }
-
-    // метод для вывода логов в консоль и в интерфейс
-    public static void logAction(String message) {
-        String formatted = "[" + LocalTime.now().format(TIME_FMT) + "] " + message + "\n";
-        System.out.print("[LOG] " + formatted);
-        sessionLogHistory.append(formatted);
-        if (uiLogArea != null) {
-            Platform.runLater(() -> uiLogArea.appendText(formatted));
-        }
-    }
-
-    // чтение всех логов (текущих  + сохраненных ошибок из файла) для отдельного окна
-    public static String getAllLogsText() {
-        StringBuilder fullLogs = new StringBuilder();
-        fullLogs.append("=== ЛОГИ ТЕКУЩЕЙ СЕССИИ ===\n");
-        fullLogs.append(sessionLogHistory.isEmpty() ? "Пока нет действий.\n" : sessionLogHistory.toString());
-        fullLogs.append("\n=== ЖУРНАЛ ОШИБОК ИЗ ФАЙЛА (").append(LOG_FILE).append(") ===\n");
-        try {
-            Path path = Path.of(LOG_FILE);
-            if (Files.exists(path)) {
-                String fileContent = Files.readString(path);
-                fullLogs.append(fileContent.isEmpty() ? "Ошибок не зафиксировано.\n" : fileContent);
-            } else {
-                fullLogs.append("Файл ошибок еще не создавался.\n");
-            }
-        } catch (IOException e) {
-            fullLogs.append("Не удалось прочитать файл логов: ").append(e.getMessage());
-        }
-        return fullLogs.toString();
-    }
-
     public void saveFolderPath(String path) {
         PropertiesReader.writeToProperties(FOLDER_KEY, path);
-        logAction("Выбрана и сохранена папка: " + path);
+        AppLogger.log("Выбрана и сохранена папка: " + path);
     }
 
     public String loadSavedFolderPath() {
@@ -93,15 +30,14 @@ public class LocalMusicPlayer {
             return null;
         }
 
-        logAction("Загружен сохраненный путь: " + savedPath);
+        AppLogger.log("Загружен сохраненный путь: " + savedPath);
         return savedPath;
     }
 
     public List<File> loadFolder(File folder) throws LocalAudioException {
         if (folder == null || !folder.exists() || !folder.isDirectory()) {
             LocalAudioException ex = new LocalAudioException("Папка не существует или недоступна: " + folder);
-            logger.log(Level.WARNING, ex.getMessage(), ex);
-            logAction("ОШИБКА: Папка недоступна");
+            AppLogger.logError("Папка недоступна", ex);
             throw ex;
         }
 
@@ -116,12 +52,11 @@ public class LocalMusicPlayer {
 
         if (playlist.isEmpty()) {
             LocalAudioException ex = new LocalAudioException("В выбранной папке нет MP3 файлов!");
-            logger.log(Level.WARNING, ex.getMessage());
-            logAction("Предупреждение: В папке нет MP3 файлов");
+            AppLogger.log("Предупреждение: В папке нет MP3 файлов");
             throw ex;
         }
 
-        logAction("Найдено MP3 треков: " + playlist.size());
+        AppLogger.log("Найдено MP3 треков: " + playlist.size());
         return playlist;
     }
 
@@ -140,15 +75,14 @@ public class LocalMusicPlayer {
             return null;
         }
         int nextIndex = (currentIndex + 1) % playlist.size();
-        logAction("Переключение на следующий трек");
+        AppLogger.log("Переключение на следующий трек");
         return playTrackAt(nextIndex);
     }
 
     private void playFile(File file) throws LocalAudioException {
         if (file == null || !file.exists()) {
             LocalAudioException ex = new LocalAudioException("Аудиофайл не найден на устройстве!");
-            logger.log(Level.SEVERE, ex.getMessage(), ex);
-            logAction("ОШИБКА: Файл не найден");
+            AppLogger.logError("Файл не найден", ex);
             throw ex;
         }
 
@@ -157,12 +91,11 @@ public class LocalMusicPlayer {
         playThread = new Thread(() -> {
             try (FileInputStream fis = new FileInputStream(file);
                  BufferedInputStream bis = new BufferedInputStream(fis)) {
-                logAction("Играет трек: " + file.getName());
+                AppLogger.log("Играет трек: " + file.getName());
                 jlayerPlayer = new Player(bis);
                 jlayerPlayer.play();
             } catch (Exception e) {
-                logger.log(Level.SEVERE, "Ошибка воспроизведения файла: " + file.getName(), e);
-                logAction("ОШИБКА воспроизведения: " + file.getName());
+                AppLogger.logError("Ошибка воспроизведения файла: " + file.getName(), e);
             }
         });
         playThread.setDaemon(true);
@@ -171,7 +104,7 @@ public class LocalMusicPlayer {
 
     public void stop() {
         stopSilent();
-        logAction("Воспроизведение остановлено");
+        AppLogger.log("Воспроизведение остановлено");
     }
 
     private void stopSilent() {
@@ -183,5 +116,4 @@ public class LocalMusicPlayer {
             playThread.interrupt();
         }
     }
-
 }
