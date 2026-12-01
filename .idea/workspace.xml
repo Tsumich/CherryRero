@@ -11,7 +11,7 @@
   <component name="ChangeListManager">
     <list default="true" id="b02a6eda-bee9-460d-b988-cb9870ebda9d" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/player_errors.log" beforeDir="false" afterPath="$PROJECT_DIR$/player_errors.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/player_errors.log" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

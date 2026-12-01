@@ -1,6 +1,5 @@
 package com.example.cherryrero;
 
-
 import javafx.application.Platform;
 import javafx.scene.control.TextArea;
 
@@ -12,7 +11,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.logging.*;
 
 public class AppLogger {
-    private static final String LOG_FILE = "player_errors.log";
+    private static final String LOG_FILE_NAME = "player_errors.log";
+
+    private static final File LOG_FILE = new File(PropertiesReader.getConfigDir(), LOG_FILE_NAME);
+
     private static final Logger logger = Logger.getLogger(AppLogger.class.getName());
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static TextArea uiLogArea;
@@ -20,7 +22,7 @@ public class AppLogger {
 
     static {
         try {
-            FileHandler fileHandler = new FileHandler(LOG_FILE, true);
+            FileHandler fileHandler = new FileHandler(LOG_FILE.getAbsolutePath(), true);
             fileHandler.setFormatter(new SimpleFormatter());
             fileHandler.setLevel(Level.WARNING);
             logger.addHandler(fileHandler);
@@ -49,13 +51,17 @@ public class AppLogger {
         logger.log(Level.SEVERE, message, ex);
         log("ОШИБКА: " + message);
     }
+
     public static String getAllLogsText() {
         StringBuilder fullLogs = new StringBuilder();
         fullLogs.append("=== ЛОГИ ТЕКУЩЕЙ СЕССИИ ===\n");
         fullLogs.append(sessionLogHistory.isEmpty() ? "Пока нет действий.\n" : sessionLogHistory.toString());
-        fullLogs.append("\n=== ЖУРНАЛ ОШИБОК ИЗ ФАЙЛА (").append(LOG_FILE).append(") ===\n");
+
+        // Выводим путь к файлу логов, чтобы было понятно, где он лежит
+        fullLogs.append("\n=== ЖУРНАЛ ОШИБОК ИЗ ФАЙЛА (").append(LOG_FILE.getAbsolutePath()).append(") ===\n");
+
         try {
-            Path path = Path.of(LOG_FILE);
+            Path path = LOG_FILE.toPath();
             if (Files.exists(path)) {
                 String fileContent = Files.readString(path);
                 fullLogs.append(fileContent.isEmpty() ? "Ошибок не зафиксировано.\n" : fileContent);
